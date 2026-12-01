@@ -24,6 +24,11 @@ const HANDOVER_MS = 650; // into the dive: the overlay starts to dissolve
 const FADE_MS = 700; // keep in step with #sj-globe's opacity transition
 
 const TEX = 'https://cdn.jsdelivr.net/npm/three-globe@2.45.6/example/img/';
+// Self-hosted day map (a lighter copy of three-globe's earth-blue-marble.jpg:
+// 2048px for phones, 4096px otherwise). The <head> script picks the file and
+// preloads it, so both places always agree.
+const NARROW = window.matchMedia('(max-width: 767px)').matches;
+const MAP = window.sjGlobeMap || new URL('../img/globe/' + (NARROW ? 'earth-2k.jpg' : 'earth-4k.jpg'), import.meta.url).href;
 const CLOUDS = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/textures/planets/earth_clouds_1024.png';
 
 let finished = false;
@@ -63,7 +68,7 @@ async function start() {
   // The day map is the Earth; without it there is no intro. Bump and clouds
   // are extras that fill in when they arrive.
   const textures = new THREE.TextureLoader();
-  const map = await textures.loadAsync(TEX + 'earth-blue-marble.jpg');
+  const map = await textures.loadAsync(MAP);
   map.colorSpace = THREE.SRGBColorSpace;
   window.clearTimeout(window.sjGlobeFailsafe);
   // Too late: the head failsafe already dropped the overlay and showed the hero
@@ -82,18 +87,18 @@ async function start() {
   let drift = 0;
 
   const earth = new THREE.Mesh(
-    new THREE.SphereGeometry(RADIUS, 96, 96),
+    new THREE.SphereGeometry(RADIUS, NARROW ? 64 : 96, NARROW ? 64 : 96),
     new THREE.MeshPhongMaterial({
       map,
-      bumpMap: textures.load(TEX + 'earth-topology.png'),
-      bumpScale: 4,
+      // The relief map is a 378 KB extra; phones skip it
+      ...(NARROW ? {} : { bumpMap: textures.load(TEX + 'earth-topology.png'), bumpScale: 4 }),
       shininess: 6,
     })
   );
   spin.add(earth);
 
   const clouds = new THREE.Mesh(
-    new THREE.SphereGeometry(RADIUS * 1.005, 72, 72),
+    new THREE.SphereGeometry(RADIUS * 1.005, NARROW ? 48 : 72, NARROW ? 48 : 72),
     new THREE.MeshPhongMaterial({
       map: textures.load(CLOUDS),
       transparent: true,
@@ -143,24 +148,38 @@ async function start() {
   // Throws without WebGL; start() rejects and the intro is skipped
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+  renderer.setPixelRatio(Math.min(NARROW ? 1.5 : 2, window.devicePixelRatio));
   viz.appendChild(renderer.domElement);
 
   const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 1, 2000);
-  camera.position.z = CAMERA_Z.rest;
+
+  // The camera's field of view is vertical, so on a tall, narrow screen the
+  // Earth would be wider than the view and get cropped. Pull the camera back
+  // until the planet spans at most ~86% of the width (1 = no change, which
+  // is every landscape screen).
+  const HALF_FOV = Math.tan(rad(camera.fov / 2));
+  function zoomOut() {
+    const visibleWidth = 2 * CAMERA_Z.rest * HALF_FOV * camera.aspect;
+    return Math.max(1, (RADIUS * 2) / 0.86 / visibleWidth);
+  }
+  let hovering = false;
+  const restZ = () => CAMERA_Z.rest * zoomOut();
+  const hoverZ = () => CAMERA_Z.hover * zoomOut();
+  camera.position.z = restZ();
 
   function onResize() {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    targetZ = hovering ? hoverZ() : restZ();
   }
   window.addEventListener('resize', onResize);
 
-  let targetZ = CAMERA_Z.rest;
+  let targetZ = restZ();
   let dive = null; // { at, fromZ, fromTilt, fromSpin } once Dive in is pressed
 
-  diveBtn.addEventListener('mouseenter', () => { targetZ = CAMERA_Z.hover; });
-  diveBtn.addEventListener('mouseleave', () => { targetZ = CAMERA_Z.rest; });
+  diveBtn.addEventListener('mouseenter', () => { hovering = true; targetZ = hoverZ(); });
+  diveBtn.addEventListener('mouseleave', () => { hovering = false; targetZ = restZ(); });
   diveBtn.addEventListener('click', () => {
     if (dive || finished) { return; }
     dive = { at: performance.now(), fromZ: camera.position.z, fromTilt: tilt.rotation.x, fromSpin: spin.rotation.y };

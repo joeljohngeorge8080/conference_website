@@ -9,6 +9,8 @@
   <meta content="Silver Jubilee Multidisciplinary International Conference: Bridging Intelligence Across Engineering, Science, and Humanities (SJ-BIESH 2027), May 27-29, 2027. Organised by MBCCET, Peermade and SJEC, Mangaluru." name="description">
   <meta name="theme-color" content="#07090b">
 
+  <link rel="canonical" href="https://d17sxv5cmozu8n.cloudfront.net/">
+
   <!-- Favicons -->
   <link href="img/favicon.png" rel="icon">
   <link href="img/apple-touch-icon.png" rel="apple-touch-icon">
@@ -27,11 +29,9 @@
   <!-- SJ-BIESH theme (overrides style.css) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="img/hero/college-1.jpg">
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet">
   <link href="css/think.css" rel="stylesheet">
-  <!-- Globe intro (js/globe-intro.js, uses the vendored lib/three): its fonts and styles -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet">
+  <!-- Globe intro (js/globe-intro.js, uses the vendored lib/three): its styles. Its fonts are in the single Google Fonts request above. -->
   <link href="css/globe-intro.css" rel="stylesheet">
   <!-- Arm the hero arrival before first paint (played by js/main.js).
        Failsafe: if main.js never runs, show the hero anyway after 4s,
@@ -48,10 +48,27 @@
       if (!seen && !reduced && !window.location.hash) {
         r.classList.add('sj-globe-on');
         r.setAttribute('data-await-arrival', '');
+        // Start the big downloads now instead of when the module gets to them
+        var map = 'img/globe/' + (window.matchMedia('(max-width: 767px)').matches ? 'earth-2k.jpg' : 'earth-4k.jpg');
+        window.sjGlobeMap = map;
+        var add = function (rel, href, as) {
+          var l = document.createElement('link');
+          l.rel = rel; l.href = href;
+          if (as) { l.as = as; l.crossOrigin = 'anonymous'; }
+          document.head.appendChild(l);
+        };
+        add('modulepreload', 'lib/three/three.module.min.js');
+        add('preload', map, 'image');
         window.sjGlobeFailsafe = setTimeout(function () {
           r.classList.remove('sj-globe-on');
           document.dispatchEvent(new Event('sjb:arrive'));
         }, 10000);
+      }
+      if (!r.classList.contains('sj-globe-on')) {
+        // No intro: the hero photo is the first thing seen, so fetch it early
+        var h = document.createElement('link');
+        h.rel = 'preload'; h.as = 'image'; h.href = 'img/hero/college-1.webp';
+        document.head.appendChild(h);
       }
       r.classList.add('js-arrival');
       setTimeout(function () {
@@ -160,11 +177,11 @@
     <div class="sj-stage">
       <div class="sj-campuses">
         <figure class="sj-campus">
-          <img src="img/hero/college-2.jpg" width="1920" height="538" alt="SJEC campus, Vamanjoor, Mangaluru" decoding="async">
+          <img src="img/hero/college-2.webp" width="1920" height="538" alt="SJEC campus, Vamanjoor, Mangaluru" decoding="async">
           <figcaption><strong>SJEC</strong><span>Mangaluru, Karnataka</span><span>29 May</span></figcaption>
         </figure>
         <figure class="sj-campus">
-          <img src="img/hero/college-1.jpg" width="1920" height="1010" alt="MBCCET campus, Kuttikkanam, Peermade" fetchpriority="high" decoding="async">
+          <img src="img/hero/college-1.webp" width="1920" height="1010" alt="MBCCET campus, Kuttikkanam, Peermade" fetchpriority="high" decoding="async">
           <figcaption><strong>MBCCET</strong><span>Peermade, Kerala</span><span>27 May</span></figcaption>
         </figure>
       </div>
@@ -423,7 +440,7 @@
         <div class="sj-teasers">
           <article class="sj-teaser">
             <figure class="sj-place-media" data-reveal-media>
-              <img src="img/hero/college-1.jpg" width="1920" height="1010" alt="MBCCET campus, Kuttikkanam, Peermade" loading="lazy" decoding="async">
+              <img src="img/hero/college-1.webp" width="1920" height="1010" alt="MBCCET campus, Kuttikkanam, Peermade" loading="lazy" decoding="async">
               <figcaption>MBCCET, Kuttikkanam, Peermade</figcaption>
             </figure>
             <h3>Peermade, Kerala</h3>
@@ -432,7 +449,7 @@
           </article>
           <article class="sj-teaser">
             <figure class="sj-place-media" data-reveal-media>
-              <img src="img/hero/college-2.jpg" width="1920" height="538" alt="SJEC campus, Vamanjoor, Mangaluru" loading="lazy" decoding="async">
+              <img src="img/hero/college-2.webp" width="1920" height="538" alt="SJEC campus, Vamanjoor, Mangaluru" loading="lazy" decoding="async">
               <figcaption>SJEC, Vamanjoor, Mangaluru</figcaption>
             </figure>
             <h3>Mangaluru, Karnataka</h3>
@@ -495,10 +512,13 @@
               <div>
                 <h3>SJEC</h3>
                 <p>St Joseph Engineering College<br>Vamanjoor, Mangaluru, Karnataka &ndash; 575028</p>
+                <p class="tf-contact-person"><strong>Dr. Sridevi Saralaya</strong><br><a href="tel:+919448823942">+91 94488 23942</a><br><a href="mailto:biesh@sjec.ac.in">biesh@sjec.ac.in</a></p>
               </div>
               <div>
                 <h3>MBCCET</h3>
                 <p>Mar Baselios Christian College of Engineering and Technology<br>Kuttikkanam, Peermade, Kerala &ndash; 685531</p>
+                <p class="tf-contact-person"><strong>Dr. Bincy K Jose</strong><br><a href="tel:+919495247863">+91 94952 47863</a></p>
+                <p class="tf-contact-person"><strong>Dr. Ushus Maria Joseph</strong><br><a href="tel:+919846916751">+91 98469 16751</a><br><a href="mailto:mbcsjec@mbccet.ac.in">mbcsjec@mbccet.ac.in</a></p>
               </div>
             </div>
           </div>

@@ -1020,6 +1020,9 @@ body.mobile-nav-active { overflow: hidden; }
 }
 .tf-addresses h3 { font-size: 1.5rem; margin-bottom: 10px; }
 .tf-addresses p { color: rgba(238, 241, 236, 0.82); margin: 0; }
+.tf-addresses .tf-contact-person { margin-top: 14px; }
+.tf-addresses .tf-contact-person strong { color: inherit; font-weight: 600; }
+.tf-addresses .tf-contact-person a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 /*---------------- Footer ----------------*/
 

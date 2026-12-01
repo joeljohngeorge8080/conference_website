@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Previous year's pages, no longer linked from the site
+Disallow: /speaker-details1.html
+Disallow: /speaker-details2.html
+Disallow: /speaker-details3.html
+Disallow: /speaker-details4.html
+Disallow: /speaker-details5.html
+Disallow: /brochure/
+
+Sitemap: https://d17sxv5cmozu8n.cloudfront.net/sitemap.xml
